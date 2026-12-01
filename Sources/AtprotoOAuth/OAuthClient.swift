@@ -40,7 +40,7 @@ extension AtprotoOAuthClient {
 	) async throws -> (OAuth.SessionState.Archive, Atproto.DID) {
 		let didDoc: Atproto.DIDDocument.Verified
 		switch identity {
-		case .did(let did, _):
+		case .did(let did):
 			didDoc =
 				try await resolver
 				.verifiedResolve(atIdentifier: .did(did)).unwrapped

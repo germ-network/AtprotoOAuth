@@ -22,27 +22,32 @@ struct PushedAuthorizationRequestTests {
 	///servers don't enforce it (Cocoon does), so assert it here rather than rely
 	///on an interop failure to catch a regression.
 	@Test func parRequestIncludesState() async throws {
-		let (parameters, _) = try await Self.pushedParameters(for: .didWithHandle)
+		let (parameters, _) = try await Self.pushedParameters(for: .did)
 
 		let state = try #require(parameters.get(name: "state"))
 		#expect(!state.isEmpty)
 	}
 
-	enum IdentityForm: CaseIterable {
-		case didWithHandle, didOnly, handle
+	///`state` must be unguessable and never reused, or a replayed or forged
+	///redirect could be accepted as the response to a later request.
+	@Test func eachAuthorizeSendsFreshState() async throws {
+		Issue.record("pending")
 	}
 
-	///`login_hint` tells the authorization server which account to sign in. A
-	///`.did` identity always sends the DID, even when a handle is also given:
-	///the DID is stable and was verified during resolution, whereas a handle can
-	///change or stop resolving. Only a `.handle` identity sends the handle.
+	enum IdentityForm: CaseIterable {
+		case did, handle
+	}
+
+	///`login_hint` tells the authorization server which account to sign in: the
+	///DID for a `.did` identity, since it was verified during resolution, and
+	///the handle for a `.handle` identity.
 	@Test(arguments: IdentityForm.allCases)
 	func parRequestIncludesLoginHint(_ form: IdentityForm) async throws {
 		let (parameters, did) = try await Self.pushedParameters(for: form)
 
 		let expected =
 			switch form {
-			case .didWithHandle, .didOnly: did.rawValue
+			case .did: did.rawValue
 			case .handle: Self.handle.rawValue
 			}
 		#expect(parameters.get(name: "login_hint") == expected)
@@ -79,8 +84,7 @@ struct PushedAuthorizationRequestTests {
 
 		let identity: AuthIdentity =
 			switch form {
-			case .didWithHandle: .did(did, handle: handle)
-			case .didOnly: .did(did, handle: nil)
+			case .did: .did(did)
 			case .handle: .handle(handle)
 			}
 		await #expect(throws: OAuthClientError.self) {

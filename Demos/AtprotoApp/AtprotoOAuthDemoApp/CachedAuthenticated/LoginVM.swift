@@ -75,7 +75,7 @@ import os
 			}
 
 			let (sessionState, authedDid) = try await client.authorize(
-				identity: .did(did, handle: .init(string: handle))
+				identity: .did(did)
 			)
 
 			let (oauthAgent, saveStream) =

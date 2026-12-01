@@ -10,6 +10,7 @@ import Foundation
 
 package enum OAuthClientError: Error, Equatable {
 	case missingUrlHost
+	case pdsEndpointHasUserInfo
 	case codeChallengeAlreadyUsed
 	case tokenInvalid
 	case stateTokenMismatch(String, String)
@@ -22,6 +23,7 @@ extension OAuthClientError: LocalizedError {
 	package var errorDescription: String? {
 		switch self {
 		case .missingUrlHost: "URL did not contain a host."
+		case .pdsEndpointHasUserInfo: "PDS endpoint must not contain user info."
 		case .codeChallengeAlreadyUsed: "Code challenge has already been used."
 		case .tokenInvalid: "Token was invalid."
 		case .stateTokenMismatch(
