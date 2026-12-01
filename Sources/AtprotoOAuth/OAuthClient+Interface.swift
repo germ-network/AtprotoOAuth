@@ -16,15 +16,13 @@ import OAuth4Swift
 //but you can start from handle
 public enum AuthIdentity: Sendable {
 	case handle(Atproto.Handle)
-	//optionally pass in handle to fill into the UI of the web auth sheet
-	case did(Atproto.DID, handle: Atproto.Handle?)
+	case did(Atproto.DID)
 
 	var serverHint: String {
 		switch self {
 		case .handle(let handle):
 			handle.rawValue
-		case .did(let did, _):
-			//the DID is unambiguous and already verified, so it wins over a handle
+		case .did(let did):
 			did.rawValue
 		}
 	}

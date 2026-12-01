@@ -64,11 +64,7 @@ struct LogEntry: Identifiable {
 				let (sessionArchive, authedDid) =
 					try await client
 					.authorize(
-						identity:
-							.did(
-								resolvedDid,
-								handle: .init(rawValue: handle)
-							)
+						identity: .did(resolvedDid)
 					)
 
 				appendLog("Authorized OAuth agent")

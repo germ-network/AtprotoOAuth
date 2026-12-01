@@ -22,27 +22,37 @@ struct PushedAuthorizationRequestTests {
 	///servers don't enforce it (Cocoon does), so assert it here rather than rely
 	///on an interop failure to catch a regression.
 	@Test func parRequestIncludesState() async throws {
-		let (parameters, _) = try await Self.pushedParameters(for: .didWithHandle)
+		let (parameters, _) = try await Self.pushedParameters(for: .did)
 
 		let state = try #require(parameters.get(name: "state"))
 		#expect(!state.isEmpty)
 	}
 
-	enum IdentityForm: CaseIterable {
-		case didWithHandle, didOnly, handle
+	///`state` must be unguessable and never reused, or a replayed or forged
+	///redirect could be accepted as the response to a later request.
+	@Test func eachAuthorizeSendsFreshState() async throws {
+		//one account on one client, so only the authorization can vary the state
+		let (parameters, _) = try await Self.pushedParameters(for: .did, times: 2)
+
+		let states = try parameters.map { try #require($0.get(name: "state")) }
+		#expect(states.allSatisfy { !$0.isEmpty })
+		#expect(Set(states).count == 2)
 	}
 
-	///`login_hint` tells the authorization server which account to sign in. A
-	///`.did` identity always sends the DID, even when a handle is also given:
-	///the DID is stable and was verified during resolution, whereas a handle can
-	///change or stop resolving. Only a `.handle` identity sends the handle.
+	enum IdentityForm: CaseIterable {
+		case did, handle
+	}
+
+	///`login_hint` tells the authorization server which account to sign in: the
+	///DID for a `.did` identity, since it was verified during resolution, and
+	///the handle for a `.handle` identity.
 	@Test(arguments: IdentityForm.allCases)
 	func parRequestIncludesLoginHint(_ form: IdentityForm) async throws {
 		let (parameters, did) = try await Self.pushedParameters(for: form)
 
 		let expected =
 			switch form {
-			case .didWithHandle, .didOnly: did.rawValue
+			case .did: did.rawValue
 			case .handle: Self.handle.rawValue
 			}
 		#expect(parameters.get(name: "login_hint") == expected)
@@ -54,6 +64,16 @@ struct PushedAuthorizationRequestTests {
 	static func pushedParameters(
 		for form: IdentityForm
 	) async throws -> (FormParameters, Atproto.DID) {
+		let (parameters, did) = try await pushedParameters(for: form, times: 1)
+		return (parameters[0], did)
+	}
+
+	///As above, authorizing `times` times as the same account on one client, and
+	///returning each request's parameters in order.
+	static func pushedParameters(
+		for form: IdentityForm,
+		times: Int
+	) async throws -> ([FormParameters], Atproto.DID) {
 		let atmosphere = MockAtmosphere()
 		let did = try await atmosphere.createDid(handle: handle)
 		let authorizationServer = try #require(
@@ -61,16 +81,18 @@ struct PushedAuthorizationRequestTests {
 		)
 
 		let parUrl = authorizationServer.url(for: .pushedAuthorizationRequest)
-		await authorizationServer.fetcher
-			.on(parUrl, method: .post)
-			.enqueue(
-				.success(
-					.status(
-						.created,
-						data:
-							#"{"request_uri":"urn:ietf:params:oauth:request_uri:test","expires_in":60}"#
-							.utf8Data
-					)))
+		for _ in 0..<times {
+			await authorizationServer.fetcher
+				.on(parUrl, method: .post)
+				.enqueue(
+					.success(
+						.status(
+							.created,
+							data:
+								#"{"request_uri":"urn:ietf:params:oauth:request_uri:test","expires_in":60}"#
+								.utf8Data
+						)))
+		}
 
 		//stop the flow here; we only care about what was pushed
 		let client = try await atmosphere.mockClient(
@@ -79,17 +101,22 @@ struct PushedAuthorizationRequestTests {
 
 		let identity: AuthIdentity =
 			switch form {
-			case .didWithHandle: .did(did, handle: handle)
-			case .didOnly: .did(did, handle: nil)
+			case .did: .did(did)
 			case .handle: .handle(handle)
 			}
-		await #expect(throws: OAuthClientError.self) {
-			try await client.authorize(identity: identity)
+		for _ in 0..<times {
+			await #expect(throws: OAuthClientError.self) {
+				try await client.authorize(identity: identity)
+			}
 		}
 		#expect(await authorizationServer.fetcher.allRequested)
 
-		let parRequest = try await authorizationServer.fetcher
-			.firstRequest(for: parUrl, method: .post)
-		return (FormParameters(parsing: try #require(parRequest.body)), did)
+		var parameters: [FormParameters] = []
+		for index in 0..<times {
+			let parRequest = try await authorizationServer.fetcher
+				.request(at: index, for: parUrl, method: .post)
+			parameters.append(FormParameters(parsing: try #require(parRequest.body)))
+		}
+		return (parameters, did)
 	}
 }

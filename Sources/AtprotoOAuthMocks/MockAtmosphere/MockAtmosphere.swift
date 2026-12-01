@@ -257,7 +257,7 @@ extension MockAtmosphere: HTTPFetcher {
 	) async throws -> HTTPDataResponse {
 		let (host, xrpcComponents) = try bundledRequest.decomposed
 
-		let authedDid = try checkAuth(request: bundledRequest)
+		let authedDid = try checkAuth(request: bundledRequest, host: host)
 
 		if let proxyHeader =
 			xrpcComponents
@@ -287,13 +287,17 @@ extension MockAtmosphere: HTTPFetcher {
 		}
 	}
 
-	func checkAuth(request: BundledHTTPRequest) throws -> Atproto.DID? {
+	func checkAuth(request: BundledHTTPRequest, host: URL) throws -> Atproto.DID? {
 		let authHeader = request.request.headerFields[.authorization]
 		let dpopHeader = request.request.headerFields[try .dpop.unwrapped]
 
-		//a DPoP proof alone is unauthenticated: PAR and token requests send one
-		//before there is an access token to bind it to
+		//a DPoP proof alone is unauthenticated only to an authorization server:
+		//PAR and token requests send one before there is an access token to bind it to
 		guard let authHeader else {
+			if dpopHeader != nil, try !isAuthorizationServerRequest(request, host: host)
+			{
+				throw Errors.authHeaderMismatch
+			}
 			return nil
 		}
 		guard dpopHeader != nil else {
@@ -307,6 +311,16 @@ extension MockAtmosphere: HTTPFetcher {
 		let suffix = String(authHeader.dropFirst(5))
 		return try tokenLookup[suffix].unwrapped
 
+	}
+}
+
+extension MockAtmosphere {
+	fileprivate func isAuthorizationServerRequest(
+		_ request: BundledHTTPRequest,
+		host: URL
+	) throws -> Bool {
+		try entryways.contains { try $0.handles(request) }
+			|| repos[host]?.authorizationServer.handles(request) == true
 	}
 }
 
