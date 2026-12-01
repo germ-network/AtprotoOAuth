@@ -4,7 +4,6 @@
 //
 
 import AtprotoClient
-import AtprotoClientMocks
 import AtprotoOAuth
 import AtprotoOAuthMocks
 import AtprotoTypes

@@ -19,10 +19,11 @@ public struct AtprotoOAuthUtils {
 		guard
 			let components = URLComponents(
 				url: pdsServiceEndpoint,
-				resolvingAgainstBaseURL: false),
-			components.user == nil,
-			components.password == nil
+				resolvingAgainstBaseURL: false)
 		else {
+			throw OAuthClientError.missingUrlHost
+		}
+		guard components.user == nil, components.password == nil else {
 			throw OAuthClientError.pdsEndpointHasUserInfo
 		}
 

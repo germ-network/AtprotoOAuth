@@ -99,6 +99,7 @@ let package = Package(
 				"AtprotoOAuth",
 				"AtprotoOAuthMocks",
 				"Microcosm",
+				.product(name: "AtprotoClientMocks", package: "AtprotoClient"),
 				.product(name: "GermConvenienceHTTP", package: "GermConvenience"),
 				.product(name: "GermConvenienceMocks", package: "GermConvenience"),
 				.product(
