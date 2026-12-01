@@ -1,5 +1,21 @@
 # @germ-network/atprotooauth
 
+## 0.9.0
+
+### Minor Changes
+
+- [#99](https://github.com/germ-network/AtprotoOAuth/pull/99) [`1a387a6`](https://github.com/germ-network/AtprotoOAuth/commit/1a387a602cced244571a41c155ee880cc26564eb) Thanks [@germ-mark](https://github.com/germ-mark)! - **Breaking:** `AuthIdentity.did(_:handle:)` is now `AuthIdentity.did(_:)`. The handle was no longer read; the DID is sent as `login_hint`. Callers drop the `handle:` argument.
+
+- [#98](https://github.com/germ-network/AtprotoOAuth/pull/98) [`e3faaed`](https://github.com/germ-network/AtprotoOAuth/commit/e3faaed101b5f3bd7cd0a8e0ba6a3bed22aad705) Thanks [@ThisIsMissEm](https://github.com/ThisIsMissEm)! - Send the DID as `login_hint` for an `AuthIdentity.did` identity. The handle was preferred only because the Bluesky sign-in page displayed a raw DID (bluesky-social/atproto#4900), which is fixed. A `.handle` identity still sends the handle.
+
+- [#98](https://github.com/germ-network/AtprotoOAuth/pull/98) [`e3faaed`](https://github.com/germ-network/AtprotoOAuth/commit/e3faaed101b5f3bd7cd0a8e0ba6a3bed22aad705) Thanks [@ThisIsMissEm](https://github.com/ThisIsMissEm)! - `MockAtmosphere` serves OAuth through the `MockAS` that each `MockPDS` now has (germ-network/AtprotoClient#74), so tests can script and inspect authorization server endpoints such as PAR. `createEntryway(serviceUrl:)` adds an authorization server on its own host with `Entryway.createDid(handle:)` putting DIDs behind it, `authorizationServer(for:)` returns a DID's `MockAS`, and `mockClient(userAuthenticator:)` takes a custom authenticator. A DPoP proof without an `Authorization` header is now treated as unauthenticated rather than rejected, but only for authorization server requests (PAR, token).
+
+- [#98](https://github.com/germ-network/AtprotoOAuth/pull/98) [`e3faaed`](https://github.com/germ-network/AtprotoOAuth/commit/e3faaed101b5f3bd7cd0a8e0ba6a3bed22aad705) Thanks [@ThisIsMissEm](https://github.com/ThisIsMissEm)! - Require oauth4swift 0.10 and discover through `OAuth.discoverProtectedResource` and `OAuth.discoverAuthorizationServer` (germ-network/oauth4swift#87). The PDS endpoint from the DID document is normalized to its origin before discovery, as Bluesky's resolver does, so a trailing slash, path, uppercase host or default port no longer matters; the metadata's `resource` and `issuer` must then match that origin exactly. An endpoint carrying userinfo is refused.
+
+### Patch Changes
+
+- [#98](https://github.com/germ-network/AtprotoOAuth/pull/98) [`e3faaed`](https://github.com/germ-network/AtprotoOAuth/commit/e3faaed101b5f3bd7cd0a8e0ba6a3bed22aad705) Thanks [@ThisIsMissEm](https://github.com/ThisIsMissEm)! - Send the `state` parameter on the authorization request, as the AT Protocol OAuth profile requires. oauth4swift only generates `state` when the server lacks S256 PKCE, so it was never sent; `authorize()` now generates a fresh random value per call, which the callback is checked against.
+
 ## 0.8.1
 
 ### Patch Changes
