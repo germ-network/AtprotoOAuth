@@ -31,7 +31,12 @@ struct PushedAuthorizationRequestTests {
 	///`state` must be unguessable and never reused, or a replayed or forged
 	///redirect could be accepted as the response to a later request.
 	@Test func eachAuthorizeSendsFreshState() async throws {
-		Issue.record("pending")
+		//one account on one client, so only the authorization can vary the state
+		let (parameters, _) = try await Self.pushedParameters(for: .did, times: 2)
+
+		let states = try parameters.map { try #require($0.get(name: "state")) }
+		#expect(states.allSatisfy { !$0.isEmpty })
+		#expect(Set(states).count == 2)
 	}
 
 	enum IdentityForm: CaseIterable {
@@ -59,6 +64,16 @@ struct PushedAuthorizationRequestTests {
 	static func pushedParameters(
 		for form: IdentityForm
 	) async throws -> (FormParameters, Atproto.DID) {
+		let (parameters, did) = try await pushedParameters(for: form, times: 1)
+		return (parameters[0], did)
+	}
+
+	///As above, authorizing `times` times as the same account on one client, and
+	///returning each request's parameters in order.
+	static func pushedParameters(
+		for form: IdentityForm,
+		times: Int
+	) async throws -> ([FormParameters], Atproto.DID) {
 		let atmosphere = MockAtmosphere()
 		let did = try await atmosphere.createDid(handle: handle)
 		let authorizationServer = try #require(
@@ -66,16 +81,18 @@ struct PushedAuthorizationRequestTests {
 		)
 
 		let parUrl = authorizationServer.url(for: .pushedAuthorizationRequest)
-		await authorizationServer.fetcher
-			.on(parUrl, method: .post)
-			.enqueue(
-				.success(
-					.status(
-						.created,
-						data:
-							#"{"request_uri":"urn:ietf:params:oauth:request_uri:test","expires_in":60}"#
-							.utf8Data
-					)))
+		for _ in 0..<times {
+			await authorizationServer.fetcher
+				.on(parUrl, method: .post)
+				.enqueue(
+					.success(
+						.status(
+							.created,
+							data:
+								#"{"request_uri":"urn:ietf:params:oauth:request_uri:test","expires_in":60}"#
+								.utf8Data
+						)))
+		}
 
 		//stop the flow here; we only care about what was pushed
 		let client = try await atmosphere.mockClient(
@@ -87,13 +104,19 @@ struct PushedAuthorizationRequestTests {
 			case .did: .did(did)
 			case .handle: .handle(handle)
 			}
-		await #expect(throws: OAuthClientError.self) {
-			try await client.authorize(identity: identity)
+		for _ in 0..<times {
+			await #expect(throws: OAuthClientError.self) {
+				try await client.authorize(identity: identity)
+			}
 		}
 		#expect(await authorizationServer.fetcher.allRequested)
 
-		let parRequest = try await authorizationServer.fetcher
-			.firstRequest(for: parUrl, method: .post)
-		return (FormParameters(parsing: try #require(parRequest.body)), did)
+		var parameters: [FormParameters] = []
+		for index in 0..<times {
+			let parRequest = try await authorizationServer.fetcher
+				.request(at: index, for: parUrl, method: .post)
+			parameters.append(FormParameters(parsing: try #require(parRequest.body)))
+		}
+		return (parameters, did)
 	}
 }
