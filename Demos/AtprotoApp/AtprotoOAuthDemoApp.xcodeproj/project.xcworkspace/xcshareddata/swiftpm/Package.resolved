@@ -1,13 +1,13 @@
 {
-  "originHash" : "72ae26c62e2de09293a1f0422fcaf3f0b2be110c93b7f1db1406aae707517343",
+  "originHash" : "3f9c105ef62984537942f5c20e740849a1a12a4c6ad1928fa61285a9f8d0e2d2",
   "pins" : [
     {
       "identity" : "atprotoclient",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/germ-network/AtprotoClient.git",
       "state" : {
-        "branch" : "adopt-oauth4swift-10",
-        "revision" : "13aebba429281a83f479c946a60b67c159e95eb9"
+        "revision" : "bc49d294bdd527c4d3836a21ed99af48caf810c3",
+        "version" : "0.15.0"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/germ-network/AtprotoTypes.git",
       "state" : {
-        "branch" : "ci/repo-standard",
-        "revision" : "c81a084f2e46d00e32fbe53e96fdab4bb797a825"
+        "revision" : "705a82d02e9595368eaefaba3a2421fe38acf202",
+        "version" : "0.13.0"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/germ-network/GermConvenience.git",
       "state" : {
-        "branch" : "add-always-responder-to-mockhttpfetcher",
-        "revision" : "5f76ef80903dd0d5c804ffe9f48dd5427fced3cf"
+        "revision" : "c403d9aaeb0a95c41f72db58e7375c8d13627873",
+        "version" : "0.16.0"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/germ-network/Microcosm.git",
       "state" : {
-        "branch" : "adopt-oauth4swift-10",
-        "revision" : "69ec152a446c80df8e31d0031bcb00c046c47a1e"
+        "revision" : "25bbe9079809d0f3f9cbfd5f65bff3b11db6451c",
+        "version" : "0.6.0"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/germ-network/oauth4swift.git",
       "state" : {
-        "branch" : "adopt-url-origin",
-        "revision" : "733c83a07a3c262b8057dfe7699df93af5dc1608"
+        "revision" : "f472725a8b139a3355218b0aa506ba948b12be1e",
+        "version" : "0.10.0"
       }
     },
     {

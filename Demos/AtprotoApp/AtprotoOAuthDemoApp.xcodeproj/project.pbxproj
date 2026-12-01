@@ -689,16 +689,16 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/germ-network/Microcosm.git";
 			requirement = {
-				branch = "adopt-oauth4swift-10";
-				kind = branch;
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.6.0;
 			};
 		};
 		01E7F7172F7A58E3007AF235 /* XCRemoteSwiftPackageReference "GermConvenience" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/germ-network/GermConvenience.git";
 			requirement = {
-				branch = "add-always-responder-to-mockhttpfetcher";
-				kind = branch;
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.16.0;
 			};
 		};
 		2C83CDD12F72FECB00168B01 /* XCRemoteSwiftPackageReference "ATResolve" */ = {
