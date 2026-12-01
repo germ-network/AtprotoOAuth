@@ -16,9 +16,24 @@ public struct AtprotoOAuthUtils {
 		pdsServiceEndpoint: URL,
 		authFetcher: HTTPFetcher
 	) async throws -> (AuthServerMetadata, URL) {
+		guard
+			let components = URLComponents(
+				url: pdsServiceEndpoint,
+				resolvingAgainstBaseURL: false)
+		else {
+			throw OAuthClientError.missingUrlHost
+		}
+		guard components.user == nil, components.password == nil else {
+			throw OAuthClientError.pdsEndpointHasUserInfo
+		}
+
+		// A PDS publishes its origin as its resource identifier and issuer, so
+		// discover by origin however the DID document spells the endpoint.
+		let pdsOrigin = try URL(string: pdsServiceEndpoint.origin).unwrapped
+
 		// If the pdsServiceEndpoint represents resource server metadata for the PDS
 		if let authURL = try await urlAsResourceServer(
-			pdsServiceEndpoint: pdsServiceEndpoint,
+			pdsServiceEndpoint: pdsOrigin,
 			authFetcher: authFetcher
 		) {
 			return authURL
@@ -26,9 +41,9 @@ public struct AtprotoOAuthUtils {
 
 		// If the pdsServiceEndpoint represents authorization server metadata for the PDS
 		return try await urlAsAuthServer(
-			pdsServiceEndpoint: pdsServiceEndpoint,
+			pdsServiceEndpoint: pdsOrigin,
 			authFetcher: authFetcher
-		).unwrapped
+		)
 	}
 
 	// Treat the PDS service endpoint as a resource server
@@ -36,11 +51,11 @@ public struct AtprotoOAuthUtils {
 		pdsServiceEndpoint: URL,
 		authFetcher: HTTPFetcher
 	) async throws -> (AuthServerMetadata, URL)? {
-		//We start with a resource server so missing metadata is a throwing error
-		let pdsResourceMetadata = try await authFetcher.resourceDiscoveryRequest(
-			url: pdsServiceEndpoint
+		// We start with a resource server so missing metadata is a throwing error
+		let pdsResourceMetadata = try await OAuth.discoverProtectedResource(
+			resource: pdsServiceEndpoint,
+			fetcher: authFetcher
 		)
-		.unwrapped
 
 		//https://datatracker.ietf.org/doc/html/rfc7518#section-3.1
 		//PDS doesn't actually fill this field, so we only check it if present
@@ -65,10 +80,10 @@ public struct AtprotoOAuthUtils {
 		}
 
 		//not a valid auth server unless we can get metadata from it
-		let pdsAuthMetadata =
-			try await authFetcher
-			.authServerDiscovery(endpoint: authorizationServerUrl)
-			.unwrapped
+		let pdsAuthMetadata = try await OAuth.discoverAuthorizationServer(
+			issuer: authorizationServerUrl,
+			fetcher: authFetcher
+		)
 
 		return (pdsAuthMetadata, authorizationServerUrl)
 	}
@@ -77,11 +92,11 @@ public struct AtprotoOAuthUtils {
 	private static func urlAsAuthServer(
 		pdsServiceEndpoint: URL,
 		authFetcher: HTTPFetcher
-	) async throws -> (AuthServerMetadata, URL)? {
-		let pdsAuthMetadata =
-			try await authFetcher
-			.authServerDiscovery(endpoint: pdsServiceEndpoint)
-			.unwrapped
+	) async throws -> (AuthServerMetadata, URL) {
+		let pdsAuthMetadata = try await OAuth.discoverAuthorizationServer(
+			issuer: pdsServiceEndpoint,
+			fetcher: authFetcher
+		)
 
 		//https://datatracker.ietf.org/doc/html/rfc7518#section-3.1
 		//PDS doesn't actually fill this field, so we only check it if present

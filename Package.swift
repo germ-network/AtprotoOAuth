@@ -19,28 +19,28 @@ let package = Package(
 	dependencies: [
 		.package(
 			url: "https://github.com/germ-network/AtprotoClient.git",
-			from: "0.14.0"
+			from: "0.15.0"
 		),
 		.package(
 			url: "https://github.com/germ-network/AtprotoTypes.git",
-			from: "0.11.0"
+			from: "0.13.0"
 		),
 		.package(
 			url: "https://github.com/germ-network/GermConvenience.git",
-			// 0.15.0 includes the Swift API naming updates adopted below.
-			from: "0.15.0"
+			// 0.16.0 adds URL.origin and MockHTTPFetcher.always, used below.
+			from: "0.16.0"
 		),
 		// Test-only resolver implementation.
 		.package(
 			url: "https://github.com/germ-network/Microcosm.git",
-			from: "0.5.0"
+			from: "0.6.0"
 		),
 		// 0.8.0 moves oauth4swift's session secrets into zeroizing custody,
 		// which this package's Archive rides directly. 0.9.0 drops its
-		// FoundationNetworking imports; 0.9.1 is the current release.
+		// FoundationNetworking imports; 0.10.0 moves discovery onto `OAuth`.
 		.package(
 			url: "https://github.com/germ-network/oauth4swift.git",
-			from: "0.9.1"
+			from: "0.10.0"
 		),
 		.package(
 			url: "https://github.com/apple/swift-crypto.git",
@@ -92,8 +92,11 @@ let package = Package(
 			name: "AtprotoOAuthTests",
 			dependencies: [
 				"AtprotoOAuth",
+				"AtprotoOAuthMocks",
 				"Microcosm",
+				.product(name: "AtprotoClientMocks", package: "AtprotoClient"),
 				.product(name: "GermConvenienceHTTP", package: "GermConvenience"),
+				.product(name: "GermConvenienceMocks", package: "GermConvenience"),
 				.product(
 					name: "GermConvenienceURLSession",
 					package: "GermConvenience"),

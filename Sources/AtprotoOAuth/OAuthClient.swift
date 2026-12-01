@@ -40,7 +40,7 @@ extension AtprotoOAuthClient {
 	) async throws -> (OAuth.SessionState.Archive, Atproto.DID) {
 		let didDoc: Atproto.DIDDocument.Verified
 		switch identity {
-		case .did(let did, _):
+		case .did(let did):
 			didDoc =
 				try await resolver
 				.verifiedResolve(atIdentifier: .did(did)).unwrapped
@@ -61,6 +61,9 @@ extension AtprotoOAuthClient {
 				authFetcher: authFetcher
 			)
 
+		// atproto OAuth requires `state`; oauth4swift checks the callback against it
+		let state = UUID().uuidString
+
 		let authorizer = Authorizer(
 			clientId: clientInfo.clientId,
 			authorizeInputs:
@@ -68,7 +71,7 @@ extension AtprotoOAuthClient {
 					clientInfo: clientInfo,
 					authServerMetadata: authServerMetadata,
 					authEndpoint: authorizationServerUrl,
-					inputToken: nil,
+					inputToken: state,
 					additionalParameters: additionalParameters,
 					userAuthenticator: userAuthenticator,
 					tokenAuthOptions: .init(
