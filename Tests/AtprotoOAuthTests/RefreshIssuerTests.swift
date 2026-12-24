@@ -155,6 +155,9 @@ extension RefreshIssuerTests {
 		await #expect(throws: OAuthSessionError.sessionInactive) {
 			try await agent.authToken
 		}
+		await #expect(throws: OAuthSessionError.sessionInactive) {
+			try await agent.authServerMetadata
+		}
 	}
 }
 
