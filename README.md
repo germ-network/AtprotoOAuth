@@ -36,7 +36,7 @@ repository
 
 # AtprotoOAuth
 AtprotoOAuthClient is an immutable object (struct) that can spawn stateful
-AtprotoOAuthSessions (actors) after initiating a user authentication or restoring
+AtprotoOAuthAgents after initiating a user authentication or restoring
 from a serialized archive.
 
 Sessions have a one-way lifetime. They internally refresh tokens (serializing
@@ -44,7 +44,7 @@ the refresh request) but once permaenently expired, the app should request a new
 session object from the AtprotoOAuthClient.
 
 ## Persistence
-AtprotoOAuthSessions can be persisted with its Codable Archive, and restored
+An AtprotoOAuthAgent can be persisted with its Codable Archive, and restored
 from that archive. The Archive contains a DPoP private key, and should be
 handled with the appropriate security for cryptographic secrets.
 It is recommended that the entire archive be stored en bloc to remove the risk
@@ -68,4 +68,10 @@ The repo has a .editorconfig and .swift-format setup. We use both swift
 formatter and linter:
 ```
 swift format . -ri && swift format lint . -r
+```
+
+`swift format` doesn't check for a space after `///`, so CI does. This lists
+the offending lines:
+```
+grep -rnE --include='*.swift' '^[[:space:]]*///[^ /]' Sources Tests Demos
 ```

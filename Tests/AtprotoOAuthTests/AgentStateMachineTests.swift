@@ -2,13 +2,12 @@
 //  AgentStateMachineTests.swift
 //  AtprotoOAuth
 //
-//  Exercises AtprotoOAuthAgent.startRefresh state transitions without
+//  Exercises AtprotoOAuthSession.startRefresh state transitions without
 //  hitting the network. Refresh paths do not invoke the resolver, so a
 //  stub conformance is enough.
 //
 
 import AtprotoClient
-import AtprotoOAuth
 import AtprotoTypes
 import Foundation
 import GermConvenience
@@ -16,6 +15,8 @@ import GermConvenienceHTTP
 import GermConvenienceURLSession
 import OAuth4Swift
 import Testing
+
+@testable import AtprotoOAuth
 
 #if canImport(FoundationNetworking)
 	import FoundationNetworking
@@ -53,14 +54,14 @@ struct AgentStateMachineTests {
 		let (gate, gateContinuation) =
 			AsyncStream<OAuth.SessionState.TokenState?>.makeStream()
 
-		let task1 = await agent.startRefresh(
+		let task1 = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in
 				var iter = gate.makeAsyncIterator()
 				return await iter.next() ?? nil
 			}
 		)
-		let task2 = await agent.startRefresh(
+		let task2 = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in
 				Issue.record(
@@ -80,7 +81,7 @@ struct AgentStateMachineTests {
 
 	@Test("continueCondition returning false skips refresh and leaves state active")
 	func skipsWhenConditionFalse() async throws {
-		let result = await agent.startRefresh(
+		let result = await agent.session.startRefresh(
 			continueCondition: { _ in false },
 			refreshClosure: { _, _ in
 				Issue.record(
@@ -100,9 +101,9 @@ struct AgentStateMachineTests {
 		// Subscribe before triggering so we don't race the buffering policy
 		// (bufferingNewest(1) keeps only the most recent event).
 		var saveIter = saveStream.makeAsyncIterator()
-		var updateIter = await agent.updateStream.makeAsyncIterator()
+		var updateIter = agent.updateStream.makeAsyncIterator()
 
-		let task = await agent.startRefresh(
+		let task = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in nil }
 		)
@@ -138,7 +139,7 @@ struct AgentStateMachineTests {
 	func throwRevertsToActive() async throws {
 		struct Boom: Error {}
 
-		let task = await agent.startRefresh(
+		let task = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in throw Boom() }
 		)
@@ -153,8 +154,8 @@ struct AgentStateMachineTests {
 	@Test("active state without a refresh token returns nil from startRefresh")
 	func noRefreshTokenReturnsNil() async throws {
 		//		let (agent, _, _) = try makeAgent(includeRefreshToken: false)
-		try await agent.clearRefresh()
-		let result = await agent.startRefresh(
+		try await agent.session.clearRefresh()
+		let result = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in
 				Issue.record(
@@ -176,7 +177,7 @@ struct AgentStateMachineTests {
 			refreshToken: try .mock(value: "refresh-\(UUID().uuidString)")
 		)
 
-		let task = await agent.startRefresh(
+		let task = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in newTokenState }
 		)
@@ -205,7 +206,7 @@ struct AgentStateMachineTests {
 		let validToken = try OAuth.AccessToken.mock(expiresIn: 3600)
 		let (agent, _) = try Self.makeAgent(accessToken: validToken)
 
-		let task = await agent.startRefresh(
+		let task = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in
 				throw OAuth.Errors.refreshNotSupported
@@ -225,9 +226,9 @@ struct AgentStateMachineTests {
 			accessToken: .mock(expiresIn: -60)
 		)
 		var saveIter = saveStream.makeAsyncIterator()
-		var updateIter = await agent.updateStream.makeAsyncIterator()
+		var updateIter = agent.updateStream.makeAsyncIterator()
 
-		let task = await agent.startRefresh(
+		let task = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in
 				throw OAuth.Errors.refreshNotSupported
@@ -284,7 +285,7 @@ struct AgentStateMachineTests {
 	func expiredStateReturnsNil() async throws {
 
 		// First refresh returns nil → transitions agent into .expired.
-		let expireTask = await agent.startRefresh(
+		let expireTask = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in nil }
 		)
@@ -295,7 +296,7 @@ struct AgentStateMachineTests {
 
 		// A subsequent startRefresh hits the .expired branch and returns nil
 		// without invoking the closure.
-		let result = await agent.startRefresh(
+		let result = await agent.session.startRefresh(
 			continueCondition: { _ in true },
 			refreshClosure: { _, _ in
 				Issue.record(
@@ -313,7 +314,7 @@ struct AgentStateMachineTests {
 	}
 }
 
-extension AtprotoOAuthAgent {
+extension AtprotoOAuthSession {
 	func clearRefresh() throws {
 		guard case .active(let sessionState) = state else {
 			throw AgentStateMachineTests.Errors.incorrectState

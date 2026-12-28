@@ -16,11 +16,11 @@ import Testing
 @testable import AtprotoOAuth
 @testable import AtprotoOAuthMocks
 
-///A refresh token is only valid with the authorization server that issued it.
-///If the account's DID document directs to a new one, we don't send
-///a token from a different server.
+/// A refresh token is only valid with the authorization server that issued it.
+/// If the account's DID document directs to a new one, we don't send
+/// a token from a different server.
 ///
-///The user will have to sign in again.
+/// The user will have to sign in again.
 struct RefreshIssuerTests {
 	let atmosphere = MockAtmosphere()
 
@@ -28,7 +28,7 @@ struct RefreshIssuerTests {
 		let (did, issuer) = try await makeAccount("alice.example.com")
 		let (otherDid, newIssuer) = try await makeAccount("bob.example.com")
 		let (agent, saveStream) = try await restoreSession(did: did, issuer: issuer)
-		await acceptRefresh(at: newIssuer, for: did)
+		try await acceptRefresh(at: newIssuer, for: did)
 
 		try await atmosphere.move(did, toPDSOf: otherDid)
 
@@ -40,14 +40,14 @@ struct RefreshIssuerTests {
 		try await expectEnded(agent, saveStream)
 	}
 
-	///If the account moves after a refresh, the next refresh should end the session.
-	///Guards against caching the server metadata across a refresh.
+	/// If the account moves after a refresh, the next refresh should end the session.
+	/// Guards against caching the server metadata across a refresh.
 	@Test func moveAfterAnEarlierRefreshEndsSession() async throws {
 		let (did, issuer) = try await makeAccount("alice.example.com")
 		let (otherDid, newIssuer) = try await makeAccount("bob.example.com")
 		let (agent, saveStream) = try await restoreSession(did: did, issuer: issuer)
-		await acceptRefresh(at: issuer, for: did)
-		await acceptRefresh(at: newIssuer, for: did)
+		try await acceptRefresh(at: issuer, for: did)
+		try await acceptRefresh(at: newIssuer, for: did)
 		_ = try await agent.refresh()?.value
 
 		try await atmosphere.move(did, toPDSOf: otherDid)
@@ -60,7 +60,7 @@ struct RefreshIssuerTests {
 		try await expectEnded(agent, saveStream)
 	}
 
-	///Moving between PDSes behind one entryway keeps the issuer, and the session.
+	/// Moving between PDSes behind one entryway keeps the issuer, and the session.
 	@Test func moveBehindTheSameIssuerKeepsSession() async throws {
 		let entryway = try await atmosphere.createEntryway()
 		let did = try await entryway.createDid(
@@ -69,7 +69,7 @@ struct RefreshIssuerTests {
 			handle: try Atproto.Handle(string: "bob.example.com"))
 		let issuer = entryway.authorizationServer
 		let (agent, _) = try await restoreSession(did: did, issuer: issuer)
-		await acceptRefresh(at: issuer, for: did)
+		try await acceptRefresh(at: issuer, for: did)
 
 		try await atmosphere.move(did, toPDSOf: otherDid)
 
@@ -78,8 +78,8 @@ struct RefreshIssuerTests {
 		#expect(await tokenRequests(at: issuer).count == 1)
 	}
 
-	///Not knowing the current issuer is not a mismatch: an offline client keeps
-	///its session and can refresh later.
+	/// Not knowing the current issuer is not a mismatch: an offline client keeps
+	/// its session and can refresh later.
 	@Test func unresolvableAccountKeepsSession() async throws {
 		let (did, issuer) = try await makeAccount("alice.example.com")
 		let (agent, _) = try await restoreSession(did: did, issuer: issuer)
@@ -91,7 +91,7 @@ struct RefreshIssuerTests {
 		#expect(await tokenRequests(at: issuer).isEmpty)
 	}
 
-	///A server that can't be read is not a mismatch either.
+	/// A server that can't be read is not a mismatch either.
 	@Test func failedDiscoveryKeepsSession() async throws {
 		let (did, issuer) = try await makeAccount("alice.example.com")
 		let (agent, _) = try await restoreSession(did: did, issuer: issuer)
@@ -131,14 +131,10 @@ extension RefreshIssuerTests {
 			.restore(archive: .init(did: did.rawValue, session: session))
 	}
 
-	private func acceptRefresh(at server: MockAS, for did: Atproto.DID) async {
-		let body = """
-			{"access_token":"refreshed-access","refresh_token":"refreshed-refresh",\
-			"token_type":"DPoP","expires_in":300,"scope":"atproto","sub":"\(did.rawValue)"}
-			"""
-		await server.fetcher
-			.on(server.url(for: .token), method: .post)
-			.always(.success(.ok(body)))
+	private func acceptRefresh(at server: MockAS, for did: Atproto.DID) async throws {
+		try await server.acceptRefresh(
+			for: did, accessToken: "refreshed-access", refreshToken: "refreshed-refresh"
+		)
 	}
 
 	private func tokenRequests(at server: MockAS) async -> [BundledHTTPRequest] {
@@ -155,11 +151,13 @@ extension RefreshIssuerTests {
 		if lastSave != nil {
 			Issue.record("the saved session must be cleared")
 		}
+		var updates = agent.updateStream.makeAsyncIterator()
+		#expect(await updates.next() == .loggedOut)
 		await #expect(throws: OAuthSessionError.sessionInactive) {
 			try await agent.authToken
 		}
 		await #expect(throws: OAuthSessionError.sessionInactive) {
-			try await agent.authServerMetadata
+			try await agent.session.authServerMetadata
 		}
 	}
 }

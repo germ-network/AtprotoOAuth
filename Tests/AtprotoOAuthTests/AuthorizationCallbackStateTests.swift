@@ -14,9 +14,9 @@ import GermConvenienceMocks
 import OAuth4Swift
 import Testing
 
-///The callback must carry the `state` sent in the pushed authorization request,
-///so a redirect that wasn't issued for this authorization is refused before any
-///authorization code is exchanged.
+/// The callback must carry the `state` sent in the pushed authorization request,
+/// so a redirect that wasn't issued for this authorization is refused before any
+/// authorization code is exchanged.
 struct AuthorizationCallbackStateTests {
 	@Test func callbackWithMismatchedStateIsRejected() async throws {
 		let (error, tokenRequests) = try await Self.authorize { _ in "another-state" }
@@ -40,9 +40,9 @@ struct AuthorizationCallbackStateTests {
 		#expect(tokenRequests.isEmpty)
 	}
 
-	///Control for the two rejections: a callback echoing the pushed `state` gets
-	///past the state check to the token request, so the harness builds a callback
-	///the client would otherwise accept.
+	/// Control for the two rejections: a callback echoing the pushed `state` gets
+	/// past the state check to the token request, so the harness builds a callback
+	/// the client would otherwise accept.
 	@Test func callbackWithMatchingStateReachesTokenRequest() async throws {
 		let (error, tokenRequests) = try await Self.authorize { $0 }
 
@@ -52,10 +52,10 @@ struct AuthorizationCallbackStateTests {
 		#expect(!tokenRequests.isEmpty)
 	}
 
-	///Runs `authorize()` against a mock PDS that is its own authorization
-	///server, answering the redirect with a callback whose `state` is
-	///`callbackState(pushedState)`, and returns the error `authorize()` threw and
-	///the requests that reached the token endpoint.
+	/// Runs `authorize()` against a mock PDS that is its own authorization
+	/// server, answering the redirect with a callback whose `state` is
+	/// `callbackState(pushedState)`, and returns the error `authorize()` threw and
+	/// the requests that reached the token endpoint.
 	private static func authorize(
 		callbackState: @escaping @Sendable (String) -> String?
 	) async throws -> (Error?, [BundledHTTPRequest]) {
