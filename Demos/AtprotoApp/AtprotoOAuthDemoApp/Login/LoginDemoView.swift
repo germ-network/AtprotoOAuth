@@ -5,6 +5,7 @@
 //  Created by Mark @ Germ on 2/19/26.
 //
 
+import AtprotoOAuth
 import OAuth4Swift
 import SwiftUI
 

@@ -28,7 +28,7 @@ struct RefreshIssuerTests {
 		let (did, issuer) = try await makeAccount("alice.example.com")
 		let (otherDid, newIssuer) = try await makeAccount("bob.example.com")
 		let (agent, saveStream) = try await restoreSession(did: did, issuer: issuer)
-		await acceptRefresh(at: newIssuer, for: did)
+		try await acceptRefresh(at: newIssuer, for: did)
 
 		try await atmosphere.move(did, toPDSOf: otherDid)
 
@@ -46,8 +46,8 @@ struct RefreshIssuerTests {
 		let (did, issuer) = try await makeAccount("alice.example.com")
 		let (otherDid, newIssuer) = try await makeAccount("bob.example.com")
 		let (agent, saveStream) = try await restoreSession(did: did, issuer: issuer)
-		await acceptRefresh(at: issuer, for: did)
-		await acceptRefresh(at: newIssuer, for: did)
+		try await acceptRefresh(at: issuer, for: did)
+		try await acceptRefresh(at: newIssuer, for: did)
 		_ = try await agent.refresh()?.value
 
 		try await atmosphere.move(did, toPDSOf: otherDid)
@@ -69,7 +69,7 @@ struct RefreshIssuerTests {
 			handle: try Atproto.Handle(string: "bob.example.com"))
 		let issuer = entryway.authorizationServer
 		let (agent, _) = try await restoreSession(did: did, issuer: issuer)
-		await acceptRefresh(at: issuer, for: did)
+		try await acceptRefresh(at: issuer, for: did)
 
 		try await atmosphere.move(did, toPDSOf: otherDid)
 
@@ -131,14 +131,10 @@ extension RefreshIssuerTests {
 			.restore(archive: .init(did: did.rawValue, session: session))
 	}
 
-	private func acceptRefresh(at server: MockAS, for did: Atproto.DID) async {
-		let body = """
-			{"access_token":"refreshed-access","refresh_token":"refreshed-refresh",\
-			"token_type":"DPoP","expires_in":300,"scope":"atproto","sub":"\(did.rawValue)"}
-			"""
-		await server.fetcher
-			.on(server.url(for: .token), method: .post)
-			.always(.success(.ok(body)))
+	private func acceptRefresh(at server: MockAS, for did: Atproto.DID) async throws {
+		try await server.acceptRefresh(
+			for: did, accessToken: "refreshed-access", refreshToken: "refreshed-refresh"
+		)
 	}
 
 	private func tokenRequests(at server: MockAS) async -> [BundledHTTPRequest] {
@@ -155,11 +151,13 @@ extension RefreshIssuerTests {
 		if lastSave != nil {
 			Issue.record("the saved session must be cleared")
 		}
+		var updates = agent.updateStream.makeAsyncIterator()
+		#expect(await updates.next() == .loggedOut)
 		await #expect(throws: OAuthSessionError.sessionInactive) {
 			try await agent.authToken
 		}
 		await #expect(throws: OAuthSessionError.sessionInactive) {
-			try await agent.authServerMetadata
+			try await agent.session.authServerMetadata
 		}
 	}
 }

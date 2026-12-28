@@ -57,7 +57,7 @@ extension AtprotoOAuthClient {
 	}
 }
 
-extension AtprotoOAuthAgent {
+extension AtprotoOAuthSession {
 	struct TokenRefreshOptions: OAuth.TokenRefreshOptions {
 		let did: Atproto.DID
 
