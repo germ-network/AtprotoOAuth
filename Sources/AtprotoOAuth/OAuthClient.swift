@@ -18,13 +18,16 @@ import struct HTTPTypes.HTTPFields
 public struct AtprotoOAuthClient: Sendable {
 	public let clientInfo: OAuth.ClientInfo
 	public let resolver: Atproto.Resolver
-	public let authFetcher: HTTPFetcher
+	/// The fetcher for OAuth requests and a restored session's PDS requests. It
+	/// must refuse redirects, so that a server we checked can't pass our
+	/// requests on to one we didn't.
+	public let authFetcher: any RedirectRefusingHTTPFetcher
 	public let userAuthenticator: UserAuthenticator
 
 	public init(
 		clientInfo: OAuth.ClientInfo,
 		resolver: Atproto.Resolver,
-		authFetcher: HTTPFetcher,
+		authFetcher: any RedirectRefusingHTTPFetcher,
 		userAuthenticator: @escaping UserAuthenticator
 	) {
 		self.clientInfo = clientInfo
@@ -107,7 +110,7 @@ extension AtprotoOAuthClient {
 		public init(
 			clientId: String,
 			authorizeInputs: OAuth.AuthorizeInputs<TokenAuthOptions>,
-			authFetcher: any HTTPFetcher,
+			authFetcher: any RedirectRefusingHTTPFetcher,
 		) {
 			self.clientId = clientId
 			self.authorizeInputs = authorizeInputs

@@ -14,7 +14,7 @@ import OAuth4Swift
 public struct AtprotoOAuthUtils {
 	public static func getAuthorizationServerURL(
 		pdsServiceEndpoint: URL,
-		authFetcher: HTTPFetcher
+		authFetcher: any RedirectRefusingHTTPFetcher
 	) async throws -> (AuthServerMetadata, URL) {
 		guard
 			let components = URLComponents(
@@ -49,7 +49,7 @@ public struct AtprotoOAuthUtils {
 	// Treat the PDS service endpoint as a resource server
 	private static func urlAsResourceServer(
 		pdsServiceEndpoint: URL,
-		authFetcher: HTTPFetcher
+		authFetcher: any RedirectRefusingHTTPFetcher
 	) async throws -> (AuthServerMetadata, URL)? {
 		// We start with a resource server so missing metadata is a throwing error
 		let pdsResourceMetadata = try await OAuth.discoverProtectedResource(
@@ -91,7 +91,7 @@ public struct AtprotoOAuthUtils {
 	// Treat the PDS service endpoint as an authorization server
 	private static func urlAsAuthServer(
 		pdsServiceEndpoint: URL,
-		authFetcher: HTTPFetcher
+		authFetcher: any RedirectRefusingHTTPFetcher
 	) async throws -> (AuthServerMetadata, URL) {
 		let pdsAuthMetadata = try await OAuth.discoverAuthorizationServer(
 			issuer: pdsServiceEndpoint,
