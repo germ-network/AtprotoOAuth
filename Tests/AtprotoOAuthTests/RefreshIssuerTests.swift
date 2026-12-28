@@ -16,9 +16,11 @@ import Testing
 @testable import AtprotoOAuth
 @testable import AtprotoOAuthMocks
 
-///A refresh token belongs to the authorization server that issued it. When the
-///account's DID document leads to a different one, that server must never see
-///the token, and the session ends so the user is asked to sign in again.
+///A refresh token is only valid with the authorization server that issued it.
+///If the account's DID document directs to a new one, we don't send
+///a token from a different server.
+///
+///The user will have to sign in again.
 struct RefreshIssuerTests {
 	let atmosphere = MockAtmosphere()
 
@@ -38,7 +40,8 @@ struct RefreshIssuerTests {
 		try await expectEnded(agent, saveStream)
 	}
 
-	///The agent outlives a move, so an earlier refresh must not pin the answer.
+	///If the account moves after a refresh, the next refresh should end the session.
+	///Guards against caching the server metadata across a refresh.
 	@Test func moveAfterAnEarlierRefreshEndsSession() async throws {
 		let (did, issuer) = try await makeAccount("alice.example.com")
 		let (otherDid, newIssuer) = try await makeAccount("bob.example.com")

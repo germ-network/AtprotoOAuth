@@ -171,12 +171,11 @@ extension AtprotoOAuthAgent: Atproto.AuthPDSAgent {
 }
 
 extension AtprotoOAuthAgent: OAuth.SessionCapabilities {
-	/// The metadata of the account's current authorization server, discovered
-	/// on each use because the account can move while this agent is alive.
+	/// The metadata of the account's current authorization server.
 	///
-	/// This session's refresh token is only sent to the server that issued it.
-	/// The check trusts `resolver` to return a current DID document: a stale
-	/// one, from before a move, could end a valid session.
+	/// Implemented as a getter, not a cached property, so that we ensure we get
+	/// a current value when we need it (subject to HTTP caching).
+	/// We check the returned issuer against the issuer of the token at hand.
 	///
 	/// - Throws: `OAuthClientError.issuingServerMismatch` if the account's
 	///   current server did not issue this session, or
