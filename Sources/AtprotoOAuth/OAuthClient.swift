@@ -93,6 +93,7 @@ extension AtprotoOAuthClient {
 	actor Authorizer: OAuth.Authorizer, OAuth.DPoP.Signing {
 		let clientId: String
 		let authorizeInputs: OAuth.AuthorizeInputs<TokenAuthOptions>
+		//OAuth.Authorizer requires exactly this type
 		let authFetcher: any HTTPFetcher
 
 		//for client auth
