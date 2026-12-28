@@ -12,8 +12,8 @@ import Foundation
 import OAuth4Swift
 import Testing
 
-///Drives a refresh the way another package's tests do. The plain imports are
-///the point: `@testable` here would hide a helper that isn't public.
+/// Drives a refresh the way another package's tests do. The plain imports are
+/// the point: `@testable` here would hide a helper that isn't public.
 struct RefreshMocksTests {
 	let atmosphere = MockAtmosphere()
 
@@ -81,8 +81,8 @@ struct RefreshMocksTests {
 			Lexicon.App.Bsky.Graph.Block(subject: subject, createdAt: .now))
 	}
 
-	///oauth4swift's protocols are public, so a conformance would put the refresh
-	///token and the session's internals in reach of every client.
+	/// oauth4swift's protocols are public, so a conformance would put the refresh
+	/// token and the session's internals in reach of every client.
 	@Test func agentConformsToNoOAuthProtocol() async throws {
 		let (did, server) = try await makeAccount()
 		let agent: Any = try await restoreSession(did: did, issuer: server).0

@@ -15,9 +15,11 @@ import OAuth4Swift
 
 import struct HTTPTypes.HTTPFields
 
-///Owns the session and refresh state behind `AtprotoOAuthAgent`. Internal
-///because oauth4swift's public protocols would otherwise force their
-///requirements into this package's public API.
+/// Internal implementation of an `OAuth.SessionCapabilities` and `OAuth.DPoP.Signing`
+/// object for atproto, hidden inside `AtprotoOAuthAgent`.
+///
+/// This prevents a client from accidentally using what is intended as the conformance hooks
+/// for default protocol implementations, not public API.
 actor AtprotoOAuthSession {
 	static let logger = Logger(label: "AtprotoOAuthAgent")
 

@@ -12,6 +12,9 @@ import OAuth4Swift
 
 /// A signed-in account's OAuth session.
 public final class AtprotoOAuthAgent: Sendable {
+	// This class is just a forwarding wrapper for the session, so that we can expose
+	// only its API and not the component OAuth.SessionCapabilities and
+	// OAuth.DPoP.Signing requirements.
 	let session: AtprotoOAuthSession
 
 	private init(session: AtprotoOAuthSession) {
@@ -32,7 +35,7 @@ public final class AtprotoOAuthAgent: Sendable {
 		get async throws { try await session.authToken }
 	}
 
-	/// Starts a refresh, or joins the one in flight.
+	/// Starts a refresh, or joins one in flight.
 	///
 	/// The refresh token is only sent to the server that issued it: if the
 	/// account has moved to another authorization server, the session ends.
