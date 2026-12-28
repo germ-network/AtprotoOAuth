@@ -69,3 +69,9 @@ formatter and linter:
 ```
 swift format . -ri && swift format lint . -r
 ```
+
+`swift format` doesn't check for a space after `///`, so CI does. This lists
+the offending lines:
+```
+grep -rnE --include='*.swift' '^[[:space:]]*///[^ /]' Sources Tests Demos
+```

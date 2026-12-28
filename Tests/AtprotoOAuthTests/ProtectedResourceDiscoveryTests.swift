@@ -16,9 +16,9 @@ import Testing
 
 @testable import AtprotoOAuth
 
-///A DID document's PDS endpoint is discovered by its origin, as Bluesky's
-///resolver does, so a PDS publishing its bare origin as `resource` is found
-///however the endpoint is spelled in the DID document.
+/// A DID document's PDS endpoint is discovered by its origin, as Bluesky's
+/// resolver does, so a PDS publishing its bare origin as `resource` is found
+/// however the endpoint is spelled in the DID document.
 struct ProtectedResourceDiscoveryTests {
 	static let handle = try! Atproto.Handle(string: "alice.example.com")
 
@@ -57,8 +57,8 @@ struct ProtectedResourceDiscoveryTests {
 		#expect(authorizationServerUrl == entryway.authorizationServer.issuerUrl)
 	}
 
-	///A PDS that names no single authorization server is tried as its own, and
-	///an issuer is an origin, so the fallback discovers and returns the origin too.
+	/// A PDS that names no single authorization server is tried as its own, and
+	/// an issuer is an origin, so the fallback discovers and returns the origin too.
 	@Test func authorizationServerFallbackUsesEndpointOrigin() async throws {
 		let authorizationServer = try MockAS()
 		let issuerUrl = authorizationServer.issuerUrl
@@ -85,8 +85,8 @@ struct ProtectedResourceDiscoveryTests {
 		#expect(authorizationServerUrl == issuerUrl)
 	}
 
-	///No PDS endpoint legitimately carries credentials, and taking the origin
-	///would silently drop them, so such an endpoint is refused rather than used.
+	/// No PDS endpoint legitimately carries credentials, and taking the origin
+	/// would silently drop them, so such an endpoint is refused rather than used.
 	@Test(arguments: ["user@", ":pass@", "user:pass@"])
 	func endpointWithUserInfoIsRejected(_ userInfo: String) async throws {
 		let atmosphere = MockAtmosphere()
