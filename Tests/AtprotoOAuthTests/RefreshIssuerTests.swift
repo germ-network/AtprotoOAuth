@@ -155,11 +155,13 @@ extension RefreshIssuerTests {
 		if lastSave != nil {
 			Issue.record("the saved session must be cleared")
 		}
+		var updates = agent.updateStream.makeAsyncIterator()
+		#expect(await updates.next() == .loggedOut)
 		await #expect(throws: OAuthSessionError.sessionInactive) {
 			try await agent.authToken
 		}
 		await #expect(throws: OAuthSessionError.sessionInactive) {
-			try await agent.authServerMetadata
+			try await agent.session.authServerMetadata
 		}
 	}
 }
