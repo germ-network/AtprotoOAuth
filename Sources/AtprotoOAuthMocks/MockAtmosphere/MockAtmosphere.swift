@@ -144,8 +144,8 @@ extension MockAtmosphere {
 	/// An authorization server on its own host, as bsky.social is, that DIDs
 	/// created through it sit behind:
 	///
-	///    let entryway = try await MockAtmosphere().createEntryway()
-	///    let did = try await entryway.createDid(handle: handle)
+	///     let entryway = try await MockAtmosphere().createEntryway()
+	///     let did = try await entryway.createDid(handle: handle)
 	///
 	/// `serviceUrl` defaults to a random host.
 	public func createEntryway(serviceUrl: URL? = nil) throws -> Entryway {
