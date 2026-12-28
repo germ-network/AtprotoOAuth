@@ -54,6 +54,17 @@ struct RefreshMocksTests {
 		#expect(await updates.next() == .loggedOut)
 	}
 
+	@Test func debounceSkipsARecentRefresh() async throws {
+		let (did, server) = try await makeAccount()
+		let (agent, _) = try await restoreSession(did: did, issuer: server)
+		try await server.acceptRefresh(
+			for: did, accessToken: "new-access", refreshToken: "new-refresh")
+
+		//the session's refresh token was issued just now
+		#expect(try await agent.refresh(debounce: 3600) == nil)
+		#expect(try await agent.refresh(debounce: 0) != nil)
+	}
+
 	@Test func agentSendsAuthenticatedRequests() async throws {
 		let (did, server) = try await makeAccount()
 		let (agent, _) = try await restoreSession(
@@ -63,6 +74,7 @@ struct RefreshMocksTests {
 		)
 
 		#expect(agent.did == did)
+		#expect(agent.authenticatedDID == did)
 		//the mock serves reads to anyone, but a write only to the signed-in account
 		let subject = Atproto.DID.mock()
 		_ = try await agent.createRecord(
