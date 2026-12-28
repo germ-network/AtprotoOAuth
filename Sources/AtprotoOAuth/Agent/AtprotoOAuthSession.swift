@@ -26,7 +26,9 @@ actor AtprotoOAuthSession {
 	nonisolated let did: Atproto.DID
 	nonisolated let resolver: Atproto.Resolver
 	let clientId: String
-	let authFetcher: HTTPFetcher
+	//OAuth.ClientAuth.Authenticable requires exactly this type
+	nonisolated var authFetcher: HTTPFetcher { redirectRefusingFetcher }
+	private let redirectRefusingFetcher: any RedirectRefusingHTTPFetcher
 
 	enum State {
 		case active(OAuth.SessionState)
@@ -64,7 +66,7 @@ actor AtprotoOAuthSession {
 		did: Atproto.DID,
 		clientId: String,
 		state: State,
-		authFetcher: HTTPFetcher,
+		authFetcher: any RedirectRefusingHTTPFetcher,
 		atprotoResolver: Atproto.Resolver
 	) throws {
 		guard case .active(let sessionState) = state else {
@@ -76,7 +78,7 @@ actor AtprotoOAuthSession {
 		self.did = did
 		self.clientId = clientId
 		self.state = state
-		self.authFetcher = authFetcher
+		self.redirectRefusingFetcher = authFetcher
 		self.resolver = atprotoResolver
 		self.dpopKey = dpopState.signingKey
 
@@ -106,7 +108,7 @@ extension AtprotoOAuthSession {
 	static func restore(
 		archive: AtprotoOAuthAgent.Archive,
 		clientId: String,
-		authFetcher: HTTPFetcher,
+		authFetcher: any RedirectRefusingHTTPFetcher,
 		atprotoResolver: Atproto.Resolver
 	) throws -> (
 		AtprotoOAuthSession,
@@ -124,7 +126,7 @@ extension AtprotoOAuthSession {
 	private init?(
 		archive: AtprotoOAuthAgent.Archive,
 		clientId: String,
-		authFetcher: HTTPFetcher,
+		authFetcher: any RedirectRefusingHTTPFetcher,
 		atprotoResolver: Atproto.Resolver
 	) throws {
 		try self.init(
@@ -166,7 +168,7 @@ extension AtprotoOAuthSession: OAuth.SessionCapabilities {
 			}
 			let (metadata, _) = try await AtprotoOAuthUtils.getAuthorizationServerURL(
 				pdsServiceEndpoint: getPDSUrl(),
-				authFetcher: authFetcher
+				authFetcher: redirectRefusingFetcher
 			)
 			guard metadata.issuer == issuer else {
 				throw OAuthClientError.issuingServerMismatch(

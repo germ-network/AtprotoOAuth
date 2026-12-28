@@ -22,7 +22,7 @@ extension AtprotoOAuthClient {
 		//resolved scenario
 		let justResolved: Atproto.DID?
 		let resolver: Atproto.Resolver
-		let authFetcher: HTTPFetcher
+		let authFetcher: any RedirectRefusingHTTPFetcher
 
 		func validate(
 			tokenResponse: TokenEndpointResponse,

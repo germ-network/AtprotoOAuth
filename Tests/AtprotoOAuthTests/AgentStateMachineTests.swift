@@ -44,7 +44,7 @@ struct AgentStateMachineTests {
 		(agent, saveStream) = try AtprotoOAuthAgent.restore(
 			archive: .init(did: Self.testDID, session: archive),
 			clientId: Self.clientId,
-			authFetcher: URLSession.manualRedirect(),
+			authFetcher: ManualRedirectFetcher(),
 			atprotoResolver: resolver
 		)
 	}
@@ -276,7 +276,7 @@ struct AgentStateMachineTests {
 		return try AtprotoOAuthAgent.restore(
 			archive: .init(did: testDID, session: archive),
 			clientId: clientId,
-			authFetcher: URLSession.manualRedirect(),
+			authFetcher: ManualRedirectFetcher(),
 			atprotoResolver: StubResolver()
 		)
 	}

@@ -48,7 +48,7 @@ struct APITests {
 				session: try .mock()
 			),
 			clientId: APITests.clientId,
-			authFetcher: URLSession.manualRedirect(),
+			authFetcher: ManualRedirectFetcher(),
 			atprotoResolver: resolver,
 		)
 	}
@@ -75,7 +75,7 @@ struct ClientAPITests {
 				session: try .mock()
 			),
 			clientId: APITests.clientId,
-			authFetcher: URLSession.manualRedirect(),
+			authFetcher: ManualRedirectFetcher(),
 			atprotoResolver: resolver,
 		)
 		oauthClient = oauthAgent

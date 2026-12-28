@@ -38,7 +38,7 @@ struct LogEntry: Identifiable {
 		resolver: SlingshotResolver(
 			slingshot: .init(resourceFetcher: URLSession.shared)
 		),
-		authFetcher: URLSession.manualRedirect(),
+		authFetcher: ManualRedirectFetcher(),
 		userAuthenticator: ASWebAuthenticationSession.userAuthenticator()
 	)
 

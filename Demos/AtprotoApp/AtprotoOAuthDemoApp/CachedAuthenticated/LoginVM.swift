@@ -57,7 +57,7 @@ import os
 		self.client = AtprotoOAuthClient(
 			clientInfo: .demo,
 			resolver: resolver,
-			authFetcher: URLSession.manualRedirect(),
+			authFetcher: ManualRedirectFetcher(),
 			userAuthenticator: ASWebAuthenticationSession.userAuthenticator()
 		)
 	}

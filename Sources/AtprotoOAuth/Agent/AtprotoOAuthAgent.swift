@@ -73,7 +73,7 @@ extension AtprotoOAuthAgent {
 	package static func restore(
 		archive: Archive,
 		clientId: String,
-		authFetcher: HTTPFetcher,
+		authFetcher: any RedirectRefusingHTTPFetcher,
 		atprotoResolver: Atproto.Resolver
 	) throws -> (
 		AtprotoOAuthAgent,
