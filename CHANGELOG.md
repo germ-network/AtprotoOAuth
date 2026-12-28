@@ -1,5 +1,28 @@
 # @germ-network/atprotooauth
 
+## 0.10.0
+
+### Minor Changes
+
+- [#104](https://github.com/germ-network/AtprotoOAuth/pull/104) [`50dba61`](https://github.com/germ-network/AtprotoOAuth/commit/50dba61728e8baf521f0143d0bfec211dd59e55e) Thanks [@germ-mark](https://github.com/germ-mark)! - **Breaking:** `AtprotoOAuthAgent` no longer exposes the OAuth machinery behind it. It is now a final class over an internal actor, and it no longer conforms to oauth4swift's `OAuth.SessionCapabilities`, `OAuth.DPoP.Signing` or `OAuth.ClientAuth.Authenticable`.
+
+  - `refresh(debounce:)` is now `async`, so a call from an extension on the agent needs `await`. It is declared in this package, so with `MemberImportVisibility` a file that calls it must import `AtprotoOAuth`.
+  - `startRefresh`, `authServerMetadata`, `authResponse(for:)`, `authenticate`, `getNonce`, `cacheNonce`, `tokenRefreshOptions`, `tokenEndpointAuthMethod`, `authorizationCodeGrantRequest` and `revocationRequest` are removed from the agent, with no replacement.
+  - `updateStream` is no longer isolated, so reading it doesn't need `await`.
+  - `repo` is removed; use `did`. `resolver`, `clientId`, `authFetcher` and `dpopKey` are removed.
+
+  `AtprotoOAuthMocks` adds `MockAS.acceptRefresh(for:accessToken:refreshToken:scopes:)` and `MockAS.rejectRefresh()`, so a test can drive a real refresh instead of calling `startRefresh`.
+
+  Saved archives are unaffected.
+
+- [#101](https://github.com/germ-network/AtprotoOAuth/pull/101) [`d471547`](https://github.com/germ-network/AtprotoOAuth/commit/d4715474ecc4a00a118d51f6378ec9146aaa29e9) Thanks [@germ-mark-llm](https://github.com/germ-mark-llm)! - A session's refresh token is now only sent to the authorization server that issued it. Each refresh rediscovers the account's server, and if the account has moved to another issuer the session ends: the save stream yields `nil` and the update stream `.loggedOut`, so the user can sign in again.
+
+  **Breaking:** `AtprotoOAuthAgent.lazyServerMetadata` is removed.
+
+- [#103](https://github.com/germ-network/AtprotoOAuth/pull/103) [`bf5f7d2`](https://github.com/germ-network/AtprotoOAuth/commit/bf5f7d2262f27fa7bee079230293eac7ffaf65d6) Thanks [@germ-mark-llm](https://github.com/germ-mark-llm)! - OAuth requests no longer go through a fetcher that may follow redirects, which could carry a token or a metadata lookup to a server that was never checked.
+
+  **Breaking:** `AtprotoOAuthClient.init` and `AtprotoOAuthUtils.getAuthorizationServerURL` take `any RedirectRefusingHTTPFetcher` instead of `HTTPFetcher`. Pass `ManualRedirectFetcher()` in place of a `URLSession`, including `URLSession.manualRedirect()`. A session's PDS requests use the same fetcher, so if you passed one that follows redirects, a redirect from the PDS now throws instead of being followed.
+
 ## 0.9.0
 
 ### Minor Changes
