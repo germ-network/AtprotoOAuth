@@ -227,7 +227,7 @@ extension MockAtmosphere {
 	}
 }
 
-///Answers from memory, so it never follows a redirect.
+/// Answers from memory, so it never follows a redirect.
 extension MockAtmosphere: RedirectRefusingHTTPFetcher {
 	public var mockClient: AtprotoOAuthClient {
 		get throws {
