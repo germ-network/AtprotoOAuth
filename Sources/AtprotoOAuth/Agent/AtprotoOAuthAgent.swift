@@ -13,8 +13,8 @@ import OAuth4Swift
 /// A signed-in account's OAuth session.
 public final class AtprotoOAuthAgent: Sendable {
 	// This class is just a forwarding wrapper for the session, so that we can expose
-	// only its API and not the component OAuth.SessionCapabilities and
-	// OAuth.DPoP.Signing requirements.
+	// only its API and not the component protocol requirements
+	// of OAuth.SessionCapabilities and OAuth.DPoP.Signing.
 	let session: AtprotoOAuthSession
 
 	private init(session: AtprotoOAuthSession) {
