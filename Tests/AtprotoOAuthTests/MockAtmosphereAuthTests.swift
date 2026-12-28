@@ -13,15 +13,15 @@ import Testing
 
 @testable import AtprotoOAuthMocks
 
-///A DPoP proof without an `Authorization` header is unauthenticated only where
-///that is legitimate: PAR and token requests to an authorization server, sent
-///before there is an access token. Anywhere else it means the client dropped its
-///access token, and MockAtmosphere must fail the request so tests catch it.
+/// A DPoP proof without an `Authorization` header is unauthenticated only where
+/// that is legitimate: PAR and token requests to an authorization server, sent
+/// before there is an access token. Anywhere else it means the client dropped its
+/// access token, and MockAtmosphere must fail the request so tests catch it.
 struct MockAtmosphereAuthTests {
 	enum PDSKind: CaseIterable {
-		///the PDS is its own authorization server
+		/// the PDS is its own authorization server
 		case standalone
-		///the PDS sits behind an entryway, as bsky.social's do
+		/// the PDS sits behind an entryway, as bsky.social's do
 		case behindEntryway
 	}
 

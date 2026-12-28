@@ -16,7 +16,7 @@ import GermConvenience
 import GermConvenienceHTTP
 import Logging
 
-///A local mock of the Atmosphere for local testing
+/// A local mock of the Atmosphere for local testing
 public actor MockAtmosphere {
 	static let logger = Logger(label: "MockAtmosphere")
 
@@ -66,8 +66,8 @@ public actor MockAtmosphere {
 		return try repos[didDoc.pdsUrl].unwrapped
 	}
 
-	///The authorization server behind `did`'s PDS, for scripting its `/oauth/`
-	///endpoints and reading back what the client sent.
+	/// The authorization server behind `did`'s PDS, for scripting its `/oauth/`
+	/// endpoints and reading back what the client sent.
 	public func authorizationServer(for did: Atproto.DID) throws -> MockAS? {
 		try pds(for: did)?.authorizationServer
 	}
@@ -93,7 +93,7 @@ extension MockAtmosphere {
 		try await createDid(handle: handle, bskyProfile: bskyProfile).0
 	}
 
-	///`pds` defaults to a new PDS that is its own authorization server
+	/// `pds` defaults to a new PDS that is its own authorization server
 	func createDid(
 		handle: Atproto.Handle,
 		bskyProfile: Lexicon.App.Bsky.Actor.Profile?,
@@ -141,13 +141,13 @@ extension MockAtmosphere {
 		return (newDid, newPds)
 	}
 
-	///An authorization server on its own host, as bsky.social is, that DIDs
-	///created through it sit behind:
+	/// An authorization server on its own host, as bsky.social is, that DIDs
+	/// created through it sit behind:
 	///
 	///    let entryway = try await MockAtmosphere().createEntryway()
 	///    let did = try await entryway.createDid(handle: handle)
 	///
-	///`serviceUrl` defaults to a random host.
+	/// `serviceUrl` defaults to a random host.
 	public func createEntryway(serviceUrl: URL? = nil) throws -> Entryway {
 		guard let serviceUrl else {
 			//a minted URL is a fresh host, so it can't collide
@@ -169,7 +169,7 @@ extension MockAtmosphere {
 		public let atmosphere: MockAtmosphere
 		public let authorizationServer: MockAS
 
-		///Each DID gets its own PDS, all sharing this authorization server.
+		/// Each DID gets its own PDS, all sharing this authorization server.
 		public func createDid(
 			handle: Atproto.Handle,
 			bskyProfile: Lexicon.App.Bsky.Actor.Profile? = .mock()
